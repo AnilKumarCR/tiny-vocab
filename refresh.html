@@ -204,7 +204,7 @@ function words(){
   if(!word.toLowerCase().includes($('input').value.trim().toLowerCase()))return;
   const b=document.createElement('button');b.textContent='Set '+(groupOf(n)+1)+' · '+(n+1)+'.  '+word;b.setAttribute('aria-current',String(n===index));
   if(quick){
-   b.className='brief';b.textContent=word;
+   b.className='brief';b.textContent=(n+1)+'. '+word;
    const type=document.createElement('small'),meaning=document.createElement('span');
    type.textContent=cards[n][1];meaning.textContent=brief[word]||cards[n][2];
    b.append(type);b.append(meaning);
