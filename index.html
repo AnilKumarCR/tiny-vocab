@@ -25,24 +25,90 @@ footer{margin-top:18px}footer button{background:transparent;text-decoration:unde
 dialog{width:min(92%,480px);max-height:84dvh}dialog::backdrop{background:#082c2699}
 #words{overflow:auto;max-height:52dvh}#words button{display:block;text-align:left;background:white;border-radius:10px;width:100%}#words button[aria-current=true]{background:#dfece3}
 input{width:100%;border:1px solid #8fa59b;border-radius:12px;padding:10px;margin:12px 0}
+#done,#more{background:#104d43;color:white}
+#done{width:100%;margin-bottom:10px}
+#finish{text-align:center}
+#finish h2{font:700 30px Georgia;letter-spacing:0;text-transform:none;margin:8px 0}
+#finish button{width:100%;margin-top:12px}
+#daily{margin-top:6px;font-size:14px;color:#20705f}
+progress{min-width:40px}
 </style></head><body>
 <header><div><b><img src="icon192.png" alt="">Tiny Vocab</b><button id="list">All words</button></div></header>
 <div class="wrap">
-<div class="row"><span id="count"></span><progress aria-label="Card position"></progress></div>
+<div class="row"><span id="goal"></span><progress aria-label="Practice set"></progress><span id="count"></span></div>
+<div id="daily" role="status"></div>
 <main aria-live="polite">
 <h1></h1><em></em>
 <button id="listen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z M15 8q4 4 0 8 M18 5q7 7 0 14"/></svg>Listen</button>
 <small id="status"></small><h2>Meaning</h2><p id="meaning"></p><h2>Examples</h2><section></section>
 </main>
+<button id="done">Mark done</button>
 <nav><button id="prev">← Previous</button><button id="next">Next →</button></nav>
+<dialog id="finish" aria-labelledby="result"><h2 id="result"></h2><p id="question"></p>
+<button id="stop">Done for today</button><button id="more">Practice 5 more</button></dialog>
 <footer><span id="offline" role="status"></span><button id="install">Install app</button></footer>
 <small id="help" hidden></small></div>
 <dialog aria-label="All words"><div class="row"><strong>All words</strong><button id="close">Close</button></div><input type="search" placeholder="Find a word" aria-label="Find a word"><div id="words"></div></dialog>
 <script>
 const cards=[["Fairly simple","Adverb + adjective","Quite easy to do or understand.","The exam was fairly simple, so most students finished early.","This task should be fairly simple for someone with three years of experience.","It’s fairly simple. You can finish it in a day."],["Despite","Preposition","Even when something might make a situation difficult or surprising.","Despite the rain, the match went on.","I went swimming despite the cold weather.","Despite some disagreements within the team, we finished on time."],["Of course","Adverbial phrase","Used to say yes or to show that something is expected.","“Can I borrow your book?” “Of course!”","Of course, I can introduce myself.","Of course, I’ll share the details with you."],["Apparently","Adverb","Used when something seems true based on what you’ve heard or seen, but you’re unsure.","Apparently, the store is closed today.","He was late, apparently because of traffic.","Apparently, the other team can proceed without our input."],["Absolutely","Adverb","Completely, or used on its own to say yes with enthusiasm.","“Would you like some tea?” “Absolutely!”","I’m absolutely certain I left my charger at home.","This has absolutely nothing to do with you."],["Alright","Adjective, adverb or interjection · Informal","Acceptable or satisfactory. Also used to signal a change in conversation. “All right” is the usual spelling in formal writing.","The dough looks alright, but it needs more time to rise.","Did the meeting go alright?","Alright, I think we’ve covered everything. Let’s end the call here."],["Typical","Adjective","Usual for a particular person, place or situation.","It’s a typical summer day in Florida—hot and humid.","It’s typical of her to arrive early for meetings.","That’s a typical beginner’s mistake."],["Classical","Adjective","Related to ancient Greece or Rome, or to a long-established tradition in the arts.","She listens to classical music while she works.","The museum has a collection of classical Greek sculptures.","He trained in classical ballet."],["Classic","Adjective","Widely admired over time, or a very clear example of something.","Friends is a classic comedy series.","That’s a classic case of two friends misunderstanding each other.","Her career is a classic example of how hard work can lead to success."],["Hard time","Noun phrase","A difficult period or a struggle with something. To give someone a hard time means to make things difficult for them.","The team went through a hard time after the product launch.","I had a hard time understanding the instructions.","For the first three years, she gave us a hard time."],["Terrible","Adjective","Very bad, unpleasant or severe.","We had terrible weather on vacation.","I came down with a terrible cold on the second day of our trip.","It was a terrible movie."],["Terrific","Adjective","Excellent or very enjoyable.","It was a terrific game!","You did a terrific job on your presentation.","From the boat, we had a terrific view of the islands and the crystal-clear water."],["Miserable","Adjective","Very unhappy or uncomfortable.","He looked miserable after failing the exam.","The workers felt miserable in the freezing cold.","That project made my life miserable when I was working in Atlanta."],["Perhaps","Adverb","Maybe or possibly. Use it when you’re unsure or want to make a gentle suggestion.","Perhaps we should leave earlier to avoid traffic.","He’s perhaps the best player on the team.","Perhaps I should start packing my clothes now."],["One of a kind","Idiomatic phrase","Unique or unlike anyone or anything else.","Her painting is truly one of a kind.","The present I gave her was one of a kind.","He’s one of a kind. He always finds time to help everyone."],["Trivial","Adjective","Too small or unimportant to deserve much attention.","We argued over something trivial, like which movie to watch.","Let’s save the trivial details for the end of the meeting.","I’m spending all my time on trivial issues."],["Trivia","Noun","Small, often little-known facts that can be fun to learn.","I love playing trivia games.","The book is full of interesting trivia about movies.","She enjoys reading about historical trivia."],["As a matter of fact","Adverbial phrase","Used to emphasize something true, often when correcting an assumption or adding a surprising detail.","“Do you know him?” “As a matter of fact, he’s my cousin.”","As a matter of fact, I’ve already finished the report.","As a matter of fact, I was ready ten minutes early. Then my daughter dropped my headphones, and I ended up joining the meeting late."],["In fact","Adverbial phrase","Used to correct an impression or add a detail that makes a point stronger.","I thought the exam would be easy. In fact, it was very difficult.","He was walking fast. In fact, he was almost running.","I know that place well. In fact, I’ve been there many times."],["Groundbreaking","Adjective","Introducing a new idea or method that changes how people think or work.","The scientist made a groundbreaking discovery in cancer research.","That groundbreaking idea changed the entire industry.","ChatGPT was a groundbreaking tool that changed how many people interact with AI."],["Sophisticated","Adjective","Advanced and carefully designed, or showing refined taste.","The new phone has a sophisticated camera system.","The team is using sophisticated new software to develop YNP.","The restaurant has a simple but sophisticated design."],["Horrible","Adjective","Very bad or unpleasant.","The weather was horrible during our vacation.","He had a horrible headache last night.","There was a horrible smell coming from the fridge."],["Incredible","Adjective","Extremely impressive or hard to believe.","The magician performed an incredible trick.","They developed an incredible algorithm.","The hotel staff did an incredible job of making us feel welcome."],["Revolutionize","Verb","To change something completely, often for the better.","Smartphones have revolutionized the way we communicate.","Online learning platforms are revolutionizing education.","Tesla helped revolutionize the electric car market."]];
-const $=s=>document.querySelector(s), speech=window.speechSynthesis, dialog=$('dialog');
+const $=s=>document.querySelector(s), speech=window.speechSynthesis, dialog=$('dialog[aria-label="All words"]');
 let index=0;
 try{index=Math.max(0,cards.findIndex(c=>c[0]===localStorage.getItem('tiny.word')))}catch{}
+const today=()=>new Date().toDateString();
+let session={day:today(),done:[],base:0};
+try{
+ const saved=JSON.parse(localStorage.getItem('tiny.practice'));
+ if(saved?.day===today())session=saved;
+ else if(saved?.resume){
+  const n=cards.findIndex(c=>c[0]===saved.resume);
+  if(n>=0)index=n;
+ }
+}catch{}
+function save(){
+ try{localStorage.setItem('tiny.practice',JSON.stringify(session))}catch{}
+}
+const size=()=>Math.min(5,cards.length-session.base);
+const completed=()=>session.done.length-session.base;
+function progress(){
+ const total=session.done.length, full=completed()===size();
+ $('#goal').textContent='Set · '+completed()+' / '+size();
+ $('progress').max=size();$('progress').value=completed();
+ $('#daily').textContent=total+' done today'+(total>=5?' · Daily goal reached ✓':' · Goal 5');
+ const marked=session.done.includes(cards[index][0]);
+ $('#done').disabled=total===cards.length||(!full&&marked);
+ $('#done').textContent=total===cards.length?'✓ All words practiced':full?'Continue practice':marked?'✓ Done today':'Mark done';
+}
+function newDay(){
+ if(session.day===today())return;
+ const n=cards.findIndex(c=>c[0]===session.resume);
+ session={day:today(),done:[],base:0};
+ $('#finish').close();show(n<0?index:n);save();
+}
+window.addEventListener('focus',newDay);
+document.onvisibilitychange=()=>{if(!document.hidden)newDay()};
+$('#done').onclick=()=>{
+ if(session.day!==today())return newDay();
+ if(completed()<size()){
+  const word=cards[index][0];
+  if(session.done.includes(word))return;
+  session.done.push(word);
+  const next=cards.slice(index+1).concat(cards.slice(0,index)).find(c=>!session.done.includes(c[0]));
+  session.resume=(next||cards[0])[0];save();progress();
+  if(completed()<size())return show(cards.findIndex(c=>c[0]===session.resume));
+ }
+ speech?.cancel();
+ const left=cards.length-session.done.length;
+ $('#result').textContent=completed()+' words done!';
+ $('#question').textContent=left?'Ready for the next set of '+Math.min(5,left)+'?':'You practiced all '+cards.length+' words today.';
+ $('#more').hidden=!left;$('#more').textContent='Practice '+Math.min(5,left)+' more';
+ $('#finish').showModal();
+};
+$('#stop').onclick=()=>$('#finish').close();
+$('#more').onclick=()=>{
+ if(session.day!==today())return newDay();
+ session.base=session.done.length;save();$('#finish').close();
+ show(cards.findIndex(c=>c[0]===session.resume));
+};
 function show(n){
  if(n<0||n>=cards.length)return;
  index=n;
@@ -52,7 +118,7 @@ function show(n){
  $('h1').textContent=word;$('em').textContent=type;$('#meaning').textContent=meaning;
  $('section').replaceChildren(...examples.map(textContent=>Object.assign(document.createElement('p'),{textContent})));
  $('#count').textContent=(n+1)+' of '+cards.length;
- $('progress').max=cards.length;$('progress').value=n+1;
+ progress();
  $('#prev').disabled=!n;$('#next').textContent=n===cards.length-1?'Start over ↻':'Next →';
  $('#status').textContent='';window.scrollTo(0,0);
 }
@@ -75,7 +141,7 @@ function words(){
 }
 $('#list').onclick=()=>{$('input').value='';words();dialog.showModal();$('input').focus()};
 $('#close').onclick=()=>dialog.close();$('input').oninput=words;
-document.onkeydown=e=>{if(!dialog.open&&!e.altKey){if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)}};
+document.onkeydown=e=>{if(!dialog.open&&!$('#finish').open&&!e.altKey){if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)}};
 let start;
 $('main').ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null;
 $('main').ontouchend=e=>{
