@@ -116,7 +116,19 @@ function show(n){
  const [word,type,meaning,...examples]=cards[n];
  try{localStorage.setItem('tiny.word',word)}catch{}
  $('h1').textContent=word;$('em').textContent=type;$('#meaning').textContent=meaning;
- $('section').replaceChildren(...examples.map(textContent=>Object.assign(document.createElement('p'),{textContent})));
+ const pattern=word==='Revolutionize'?'revolutioniz(?:es?|ed|ing)':word.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\$&');
+ const matchWord=new RegExp('\\b('+pattern+')\\b','gi');
+ $('section').replaceChildren(...examples.map(sentence=>{
+  const p=document.createElement('p');
+  sentence.split(matchWord).forEach((part,i)=>{
+   if(i%2){
+    const bold=document.createElement('strong');
+    bold.textContent=part;
+    p.append(bold);
+   }else p.append(part);
+  });
+  return p;
+ }));
  $('#count').textContent=(n+1)+' of '+cards.length;
  progress();
  $('#prev').disabled=!n;$('#next').textContent=n===cards.length-1?'Start over ↻':'Next →';
