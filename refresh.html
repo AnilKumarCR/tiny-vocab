@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#104d43"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tiny Vocab</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon192.png"><link rel="icon" href="icon192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ee;color:#143e36;font:17px/1.52 system-ui}header{background:#104d43;color:white}
+.wrap,header div{max-width:560px;margin:auto;padding:18px}
+header div,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header b{display:flex;align-items:center;font-size:21px;letter-spacing:-.6px}header img{width:42px;margin-left:-6px}
+button,input{font:inherit;color:inherit}button{border:0;cursor:pointer;border-radius:30px;font-size:15px;font-weight:650;min-height:44px;padding:10px 17px;background:#dfece3}
+header button{color:white;background:#ffffff20}button:disabled{opacity:.45;cursor:default}
+#next{background:#104d43;color:white}button:active{transform:scale(.97)}
+progress{appearance:none;height:7px;width:100%;border:none;accent-color:#167966}progress::-webkit-progress-bar{background:#dae4d9;border-radius:10px}progress::-webkit-progress-value{background:#167966;border-radius:10px}
+.row{font-size:14px;font-weight:650;gap:16px;white-space:nowrap}
+main,dialog{background:white;color:inherit;border:1px solid #e3e8dc;border-radius:24px;padding:clamp(18px,5vw,30px);box-shadow:0 8px 28px #143e3609}
+main{margin:16px 0;touch-action:pan-y pinch-zoom}
+h1{font:700 clamp(34px,8vw,46px)/1.1 Georgia;margin:0 0 6px;letter-spacing:-1px}
+em,footer,small{color:#506961;font-size:14px}
+#listen{background:#fff0c7;display:flex;gap:9px;align-items:center}
+h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#20705f;margin:20px 0 6px}
+p{margin:0}section p{border-left:3px solid #efbf68;padding-left:13px;margin-top:11px}
+footer{margin-top:18px}footer button{background:transparent;text-decoration:underline;padding:6px}
+dialog{width:min(92%,480px);max-height:84dvh}dialog::backdrop{background:#082c2699}
+#words{overflow:auto;max-height:52dvh}#words button{display:block;text-align:left;background:white;border-radius:10px;width:100%}#words button[aria-current=true]{background:#dfece3}
+input{width:100%;border:1px solid #8fa59b;border-radius:12px;padding:10px;margin:12px 0}
+#done,#more{background:#104d43;color:white}
+.study-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.study-actions button{padding-inline:14px}#done{margin-left:auto}@media(max-width:360px){.study-actions button{padding-inline:10px;font-size:14px}}
+#finish{text-align:center}
+#finish h2{font:700 30px Georgia;letter-spacing:0;text-transform:none;margin:8px 0}
+#finish button{width:100%;margin-top:12px}
+#daily{margin-top:6px;font-size:14px;color:#20705f}
+progress{min-width:40px}
+#meaning{white-space:pre-line}
+#sets{max-height:20dvh;overflow:auto;display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+#sets button{font-size:14px;padding:10px}
+p[data-role]::before{content:attr(data-role);display:block;color:#20705f;font-weight:700;font-size:14px}
+section{counter-reset:example}section p{counter-increment:example}section p::before{content:counter(example) '. ';font-weight:700;color:#20705f}section p[data-role]::before{content:attr(data-role) ' · ' counter(example)}
+</style></head><body>
+<header><div><b><img src="icon192.png" alt="">Tiny Vocab</b><button id="list">All words</button></div></header>
+<div class="wrap">
+<div class="row"><span id="goal"></span><progress aria-label="Practice set"></progress><span id="count"></span></div>
+<div id="daily" role="status"></div>
+<button id="continue" hidden>Continue practice</button>
+<main aria-live="polite">
+<small id="theme"></small><h1>Opening Tiny Vocab…</h1><em></em>
+<div id="reads" style="font-size:15px;color:#126453;margin-top:6px;font-weight:650"></div>
+<div class="study-actions"><button id="listen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z M15 8q4 4 0 8 M18 5q7 7 0 14"/></svg>Listen</button><button id="done">Mark done</button></div>
+<small id="status"></small><h2>Meaning</h2><p id="meaning"></p><h2>Examples</h2><section></section><div id="notes"><h2>Related words</h2><p id="related"></p><h2>🧠 Remember</h2><p id="hint"></p></div>
+</main>
+
+<nav><button id="prev">← Previous</button><button id="next">Next →</button></nav>
+<dialog id="finish" aria-labelledby="result"><h2 id="result"></h2><details style="text-align:left;margin:14px 0"><summary>Quick revision</summary><div id="revision"></div></details><p id="question"></p>
+<button id="stop">Done for today</button><button id="more">Practice 5 more</button></dialog>
+<footer><span id="offline" role="status"></span><button id="install">Install app</button></footer>
+<small id="help" hidden></small></div>
+<dialog aria-label="All words"><div class="row"><strong>All words</strong><button id="close">Close</button></div><input type="search" placeholder="Find a word" aria-label="Find a word"><div id="sets"><button id="group1">Set 1 · 1–5</button><button id="group2">Set 2 · 6–10</button><button id="group3">Set 3 · 11–15</button><button id="group4">Set 4 · 16–20</button><button id="group5">Set 5 · 21–24</button><button id="group6">Set 6 · 25–29</button><button id="group7">Set 7 · 30–34</button><button id="group8">Set 8 · 35–39</button><button id="group9">Set 9 · 40–44</button></div><div id="words"></div></dialog>
+<script>
+if(navigator.serviceWorker)navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(()=>{});
+const cards=[["Fairly simple","Adverb + adjective","Quite easy to do or understand.","The exam was fairly simple, so most students finished early.","This task should be fairly simple for someone with three years of experience.","It’s fairly simple. You can finish it in a day.","Fairly (adverb), simplicity (noun)","Easy with a little effort"],["Despite","Preposition","Even when something might make a situation difficult or surprising.","Despite the rain, the match went on.","I went swimming despite the cold weather.","Despite some disagreements within the team, we finished on time.","In spite of (prepositional phrase), although (conjunction)","An obstacle didn’t stop it"],["Of course","Adverbial phrase","Used to say yes or to show that something is expected.","“Can I borrow your book?” “Of course!”","Of course, I can introduce myself.","Of course, I’ll share the details with you.","Certainly (adverb), naturally (adverb)","A confident yes or an expected result"],["Apparently","Adverb","Used when something seems true based on what you’ve heard or seen, but you’re unsure.","Apparently, the store is closed today.","He was late, apparently because of traffic.","Apparently, the other team can proceed without our input.","Apparent (adjective), appear (verb)","So it seems"],["Absolutely","Adverb","Completely, or used on its own to say yes with enthusiasm.","“Would you like some tea?” “Absolutely!”","I’m absolutely certain I left my charger at home.","This has absolutely nothing to do with you.","Absolute (adjective), completely (adverb)","Completely or definitely yes"],["Alright","Adjective, adverb or interjection · Informal","Acceptable or satisfactory. Also used to signal a change in conversation. “All right” is the usual spelling in formal writing.","The dough looks alright, but it needs more time to rise.","Did the meeting go alright?","Alright, I think we’ve covered everything. Let’s end the call here.","All right (phrase), okay (adjective or adverb)","Things are okay"],["Typical","Adjective","Usual for a particular person, place or situation.","It’s a typical summer day in Florida—hot and humid.","It’s typical of her to arrive early for meetings.","That’s a typical beginner’s mistake.","Typically (adverb), characteristic (adjective)","What you usually expect"],["Classical","Adjective","Related to ancient Greece or Rome, or to a long-established tradition in the arts.","She listens to classical music while she works.","The museum has a collection of classical Greek sculptures.","He trained in classical ballet.","Classically (adverb), classicism (noun)","Think of ancient Greece or orchestral music"],["Classic","Adjective","Widely admired over time, or a very clear example of something.","Friends is a classic comedy series.","That’s a classic case of two friends misunderstanding each other.","Her career is a classic example of how hard work can lead to success.","Timeless (adjective), exemplary (adjective)","A lasting favorite or a perfect example"],["Hard time","Noun phrase","A difficult period or a struggle with something. To give someone a hard time means to make things difficult for them.","The team went through a hard time after the product launch.","I had a hard time understanding the instructions.","For the first three years, she gave us a hard time.","Difficulty (noun), struggle (verb or noun)","A tough period or a struggle"],["Terrible","Adjective","Very bad, unpleasant or severe.","We had terrible weather on vacation.","I came down with a terrible cold on the second day of our trip.","It was a terrible movie.","Terribly (adverb), awful (adjective)","Very bad"],["Terrific","Adjective","Excellent or very enjoyable.","It was a terrific game!","You did a terrific job on your presentation.","From the boat, we had a terrific view of the islands and the crystal-clear water.","Terrifically (adverb), excellent (adjective)","Very good"],["Miserable","Adjective","Very unhappy or uncomfortable.","He looked miserable after failing the exam.","The workers felt miserable in the freezing cold.","That project made my life miserable when I was working in Atlanta.","Misery (noun), miserably (adverb)","Very unhappy or uncomfortable"],["Perhaps","Adverb","Maybe or possibly. Use it when you’re unsure or want to make a gentle suggestion.","Perhaps we should leave earlier to avoid traffic.","He’s perhaps the best player on the team.","Perhaps I should start packing my clothes now.","Maybe (adverb), possibly (adverb)","Possible but uncertain"],["One of a kind","Idiomatic phrase","Unique or unlike anyone or anything else.","Her painting is truly one of a kind.","The present I gave her was one of a kind.","He’s one of a kind. He always finds time to help everyone.","Unique (adjective), uniqueness (noun)","Nothing else quite like it"],["Trivial","Adjective","Too small or unimportant to deserve much attention.","We argued over something trivial, like which movie to watch.","Let’s save the trivial details for the end of the meeting.","I’m spending all my time on trivial issues.","Trivially (adverb), triviality (noun)","Too minor to matter"],["Trivia","Noun","Small, often little-known facts that can be fun to learn.","I love playing trivia games.","The book is full of interesting trivia about movies.","She enjoys reading about historical trivia.","Trivia quiz (noun phrase), tidbit (noun)","Little facts for a quiz"],["As a matter of fact","Adverbial phrase","Used to emphasize something true, often when correcting an assumption or adding a surprising detail.","“Do you know him?” “As a matter of fact, he’s my cousin.”","As a matter of fact, I’ve already finished the report.","As a matter of fact, I was ready ten minutes early. Then my daughter dropped my headphones, and I ended up joining the meeting late.","Actually (adverb), in fact (phrase)","Here’s what really happened"],["In fact","Adverbial phrase","Used to correct an impression or add a detail that makes a point stronger.","I thought the exam would be easy. In fact, it was very difficult.","He was walking fast. In fact, he was almost running.","I know that place well. In fact, I’ve been there many times.","Actually (adverb), indeed (adverb)","Correct or strengthen a point"],["Groundbreaking","Adjective","Introducing a new idea or method that changes how people think or work.","The scientist made a groundbreaking discovery in cancer research.","That groundbreaking idea changed the entire industry.","ChatGPT was a groundbreaking tool that changed how many people interact with AI.","Innovative (adjective), breakthrough (noun)","A new idea that changes how things work"],["Sophisticated","Adjective","Advanced and carefully designed, or showing refined taste.","The new phone has a sophisticated camera system.","The team is using sophisticated new software to develop YNP.","The restaurant has a simple but sophisticated design.","Sophistication (noun), refined (adjective)","Advanced design or refined taste"],["Horrible","Adjective","Very bad or unpleasant.","The weather was horrible during our vacation.","He had a horrible headache last night.","There was a horrible smell coming from the fridge.","Horribly (adverb), horror (noun)","Very unpleasant"],["Incredible","Adjective","Extremely impressive or hard to believe.","The magician performed an incredible trick.","They developed an incredible algorithm.","The hotel staff did an incredible job of making us feel welcome.","Incredibly (adverb), unbelievable (adjective)","Amazing or hard to believe"],["Revolutionize","Verb","To change something completely, often for the better.","Smartphones have revolutionized the way we communicate.","Online learning platforms are revolutionizing education.","Tesla helped revolutionize the electric car market.","Revolution (noun), revolutionary (adjective)","Change how something works completely"],["Workflow Friction","Noun phrase","Obstacles or unnecessary steps that slow down work or make it harder.","Multiple layers of approval are creating workflow friction in our deployment process.","We can reduce workflow friction by automating repetitive tasks.","Friction (noun), frictionless (adjective)","Think of an extra approval that keeps a release waiting."],["Cross-cutting Concern","Noun phrase","A requirement or feature that affects several parts of a system.","Security and logging are cross-cutting concerns in our microservices architecture.","We centralized authentication to address a common cross-cutting concern.","Cross-cutting (adjective), concern (noun)","One requirement, many parts of the system."],["Instrumenting a Deployment","Verb phrase","Adding logs, metrics and monitoring to see how an application behaves during and after a release.","We are instrumenting the deployment to detect performance issues early.","Instrumenting the deployment helped us identify unexpected API failures.","Instrument (verb), instrumentation (noun), instrumented (adjective)","Instrumenting makes system behavior observable."],["Novel Error Pattern","Noun phrase","A pattern of errors that the team hasn’t seen before.","Our monitoring dashboard revealed a novel error pattern after the production release.","The team investigated a novel error pattern that appeared only during peak traffic.","Novel (adjective), novelty (noun), pattern (noun)","Novel means new or unfamiliar."],["Callback","Noun","A function passed to other code to be called when needed, or a return phone call.","The payment service uses a callback to notify our application when a transaction is complete.","I requested a callback from the support team to discuss the unresolved issue.","Call back (phrasal verb), callback function (noun phrase)","Think of a response to an earlier action."],["Routing Instructions","Noun phrase","Rules that determine where a request, message or task should go.","The AI agent follows routing instructions to select the appropriate tool.","We updated the routing instructions to direct payment requests to the correct service.","Route (verb or noun), routing (noun), router (noun)","Routing directs something to the right destination."],["Federated User","Noun phrase","A user who signs in through a trusted external identity provider.","A federated user can access our application using corporate SSO credentials.","AWS allows federated users to access resources through assigned IAM roles.","Federation (noun), federated (adjective), identity provider (noun phrase)","A federated user signs in through another trusted system."],["Stash","Verb or noun","Verb — Store or hide something temporarily.\nNoun — A supply kept for future use.","I need to stash my uncommitted Git changes before switching branches.","She stashed some emergency cash in her drawer.","I have a stash of reusable code snippets for common development tasks.","He keeps a stash of snacks in his office.","Stashed (verb or adjective), stashing (noun or verb)","Stash means saving something for later."],["Temporal","Adjective","Related to time or the order in which events occur.","We analyzed temporal patterns in API failures to identify peak-hour issues.","The monitoring dashboard displays temporal trends in application performance.","Temporally (adverb), temporality (noun)","Temporal means related to time."],["Stratified Sampling","Noun phrase","A technique that divides a population into groups and selects a sample from each group.","We used stratified sampling to ensure that all customer categories were represented in our analysis.","The QA team applied stratified sampling to test transactions across different booking types.","Stratify (verb), stratification (noun), stratum (noun)","Divide into groups, then sample each group."],["Exfiltration","Noun","Unauthorized removal or transfer of sensitive information from a system.","Our security team detected an attempt at data exfiltration from the production database.","We implemented additional controls to prevent the exfiltration of customer information.","Exfiltrate (verb), exfiltrated (adjective or verb)","Exfiltration means secretly taking data out."],["Espionage","Noun","The secret collection of confidential information, often for a competitor or government.","The company strengthened its security policies to prevent corporate espionage.","The investigation revealed an industrial espionage operation involving confidential designs.","Spy (noun or verb), industrial espionage (noun phrase)","Espionage means secretly gathering information."],["Provenance","Noun","The origin, history or source of something.","We need to verify the provenance of the data before using it to train our AI model.","The audit team reviewed the provenance of the financial records.","Data provenance (noun phrase), origin (noun), traceability (noun)","Provenance tells you where something came from."],["Disclaimer","Noun","A statement that clarifies limitations, responsibilities or possible risks.","We included a disclaimer stating that the performance estimates are preliminary.","The presentation contains a disclaimer about the limitations of AI-generated results.","Disclaim (verb), liability (noun)","A disclaimer clarifies limits or responsibilities."],["Verbatim","Adverb or adjective","Adverb — Using exactly the same words.\nAdjective — Reproduced word for word.","The business analyst recorded the client’s requirements verbatim.","She repeated the manager’s instructions verbatim.","The report includes a verbatim transcript of the interview.","We need a verbatim record of the customer’s complaint.","Word-for-word (adjective), word for word (adverbial phrase), transcription (noun)","Verbatim means word for word."],["Acclaimed","Adjective","Widely praised or admired for achievements or quality.","She is an acclaimed software architect known for designing scalable systems.","The company’s new product received widespread acclaim from industry experts.","Acclaim (noun or verb), critically acclaimed (adjective phrase)","Highly praised"],["Renowned","Adjective","Widely known and respected for expertise, achievements or quality.","He is a renowned expert in cloud architecture and distributed systems.","The company is renowned for delivering innovative technology solutions.","Renown (noun), world-renowned (adjective)","Famous and respected"],["Competency","Noun","The knowledge, skills and abilities needed to perform a task effectively.","Technical leadership is a key competency required for this position.","We need to assess the team’s competency in cloud technologies before starting the migration.","Competent (adjective), competence (noun), competently (adverb)","Ability to perform effectively"],["Persona","Noun","The image someone presents to others, or a profile representing a type of user.","He maintains a confident and professional persona during client meetings.","We created a customer persona to understand the needs of our target users.","Personas (plural noun), personality (noun), personal (adjective)","A public image or a user profile"],["Elegance","Noun","Refined simplicity, beauty or effectiveness in a design or solution.","The elegance of the proposed architecture lies in its simplicity.","The client appreciated the elegance of our solution because it reduced unnecessary complexity.","Elegant (adjective), elegantly (adverb)","Refined simplicity"]];
+const $=s=>document.querySelector(s), speech=window.speechSynthesis, dialog=$('dialog[aria-label="All words"]');
+let index=0;
+try{index=Math.max(0,cards.findIndex(c=>c[0]===localStorage.getItem('tiny.word')))}catch{}
+const today=()=>new Date().toDateString();
+let session={day:today(),done:[],base:0};
+try{
+ const saved=JSON.parse(localStorage.getItem('tiny.practice'));
+ if(saved?.day===today() && Array.isArray(saved.done) && Number.isInteger(saved.base))session=saved;
+ else if(saved?.resume){
+  const n=cards.findIndex(c=>c[0]===saved.resume);
+  if(n>=0)index=n;
+ }
+}catch{}
+function save(){
+ try{localStorage.setItem('tiny.practice',JSON.stringify(session))}catch{}
+}
+const size=()=>Math.min(5,cards.length-session.base);
+const completed=()=>session.done.length-session.base;
+function readCount(word){
+ const count=Number(localStorage.getItem('tiny.reads.'+word));
+ return Number.isSafeInteger(count)&&count>0?count:0;
+}
+function readLabel(count){
+ return 'Practiced '+count+(count===1?' time':' times');
+}
+function progress(){
+ const total=session.done.length, full=completed()===size();
+ $('#goal').textContent='Set · '+completed()+' / '+size();
+ $('progress').max=size();$('progress').value=completed();
+ $('#daily').textContent=total+' done today'+(total>=5?' · Daily goal reached ✓':' · Goal 5');
+ $('#continue').hidden=!full||total===cards.length;
+ const word=cards[index][0];
+ try{
+  $('#reads').textContent=readLabel(readCount(word))+(session.done.includes(word)?' · ✓ Done today':'');
+ }catch{$('#reads').textContent='Practice count unavailable'}
+}
+function newDay(){
+ if(session.day===today())return;
+ const n=cards.findIndex(c=>c[0]===session.resume);
+ session={day:today(),done:[],base:0};
+ $('#finish').close();show(n<0?index:n);save();
+}
+window.addEventListener('focus',newDay);
+document.onvisibilitychange=()=>{if(!document.hidden)newDay()};
+$('#done').onclick=()=>{
+ const word=cards[index][0];
+ $('#status').textContent='';
+ let count;
+ try{
+  count=readCount(word)+1;
+  localStorage.setItem('tiny.reads.'+word,String(count));
+ }catch{
+  $('#reads').textContent='Count not saved. Allow site storage and try again.';
+  return;
+ }
+ if(session.day!==today())session={day:today(),done:[],base:0};
+ progress();
+ if(session.done.includes(word))return;
+ if(completed()===size())session.base=session.done.length;
+ if(completed()<size()){
+  session.done.push(word);
+  const next=cards.slice(index+1).concat(cards.slice(0,index)).find(c=>!session.done.includes(c[0]));
+  session.resume=(next||cards[0])[0];save();progress();
+  if(completed()<size()){
+   show(cards.findIndex(c=>c[0]===session.resume));
+   $('#status').textContent=word+' · '+readLabel(count);
+   return;
+  }
+ }
+ finishSet();
+};
+$('#continue').onclick=()=>session.day===today()?finishSet():newDay();
+function finishSet(){
+ try{speech?.cancel()}catch{}
+ const left=cards.length-session.done.length;
+ $('#result').textContent=completed()+' words done!';
+ $('#question').textContent=left?'Ready for the next set of '+Math.min(5,left)+'?':'You practiced all '+cards.length+' words today.';
+ $('#more').hidden=!left;$('#more').textContent='Practice '+Math.min(5,left)+' more';
+ $('#revision').replaceChildren(...session.done.slice(session.base).map(name=>{
+  const row=cards.find(c=>c[0]===name);
+  const p=document.createElement('p');
+  p.textContent=name+' — '+(row?.at(-1)||'');
+  return p;
+ }));
+ $('#finish').showModal();
+};
+$('#stop').onclick=()=>$('#finish').close();
+$('#more').onclick=()=>{
+ if(session.day!==today())return newDay();
+ session.base=session.done.length;save();$('#finish').close();
+ show(cards.findIndex(c=>c[0]===session.resume));
+};
+function show(n){
+ if(n<0||n>=cards.length)return;
+ index=n;
+ speech?.cancel();
+ const [word,type,meaning,...examples]=cards[n];
+ try{localStorage.setItem('tiny.word',word)}catch{}
+ $('h1').textContent=word;$('em').textContent=type;$('#meaning').textContent=meaning;
+ const group=groupOf(n);
+ $('#theme').textContent=(themes[group]?themes[group]+' · ':'')+'Set '+(group+1)+' · Word '+(n+1);
+
+ $('#hint').textContent=examples.pop();$('#related').textContent=examples.pop();
+ const pattern=word==='Acclaimed'?'acclaim(?:ed)?':word==='Stash'?'stash(?:ed|ing|es)?':word==='Federated User'?'federated users?':word==='Cross-cutting Concern'?'cross-cutting concerns?':word==='Instrumenting a Deployment'?'instrumenting (?:a|the) deployment':word==='Revolutionize'?'revolutioniz(?:es?|ed|ing)':word.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g,'\\$&');
+ const matchWord=new RegExp('\\b('+pattern+')\\b','gi');
+ $('section').replaceChildren(...examples.map((sentence,i)=>{
+  const p=document.createElement('p');
+  if(word==='Verbatim' && i%2===0)p.setAttribute('data-role',i===0?'Adverb':'Adjective');
+  if(word==='Stash' && i%2===0)p.setAttribute('data-role',i===0?'Verb':'Noun');
+  sentence.split(matchWord).forEach((part,i)=>{
+   if(i%2){
+    const bold=document.createElement('strong');
+    bold.textContent=part;
+    p.append(bold);
+   }else p.append(part);
+  });
+  return p;
+ }));
+ $('#count').textContent=(n+1)+' of '+cards.length;
+ progress();
+ $('#prev').disabled=!n;$('#next').textContent=n===cards.length-1?'Start over ↻':'Next →';
+ $('#status').textContent='';window.scrollTo(0,0);
+}
+$('#prev').onclick=()=>show(index-1);
+$('#next').onclick=()=>show((index+1)%cards.length);
+$('#listen').onclick=()=>{
+ const fail=()=>$('#status').textContent='Speech unavailable. Check your device’s English voice settings.';
+ if(!speech)return fail();
+ speech.cancel();const u=new SpeechSynthesisUtterance(cards[index][0]);u.lang='en-US';u.rate=.85;
+ u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fail()};speech.speak(u);
+};
+function words(){
+ const box=$('#words');box.replaceChildren();
+ cards.forEach(([word],n)=>{
+  if(!word.toLowerCase().includes($('input').value.trim().toLowerCase()))return;
+  const b=document.createElement('button');b.textContent='Set '+(groupOf(n)+1)+' · '+(n+1)+'.  '+word;b.setAttribute('aria-current',String(n===index));
+  b.onclick=()=>{dialog.close();show(n)};box.append(b);
+ });
+ if(!box.children.length)box.textContent='No matching words.';
+}
+$('#list').onclick=()=>{$('input').value='';words();dialog.showModal();$('input').focus()};
+$('#close').onclick=()=>dialog.close();$('input').oninput=words;
+document.onkeydown=e=>{if(!dialog.open&&!$('#finish').open&&!e.altKey){if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)}};
+let start;
+$('main').ontouchstart=e=>start=e.touches.length===1?e.touches[0]:null;
+$('main').ontouchend=e=>{
+ if(!start)return;
+ const end=e.changedTouches[0],dx=end.clientX-start.clientX;
+ if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(end.clientY-start.clientY))show(index-Math.sign(dx));
+ start=null;
+};
+const starts=[0,5,10,15,20,24,29,34,39];
+const themes={5:'Technical Delivery & Operational Excellence',6:'Technology, AI & Software Development',7:'Data Security & Information Accuracy',8:'Professional Reputation & Recognition'};
+const groupOf=n=>starts.filter(start=>start<=n).length-1;
+function openSet(group){
+ dialog.close();
+ const first=cards.findIndex((c,n)=>groupOf(n)===group&&!session.done.includes(c[0]));
+ show(first<0?starts[group]:first);
+}
+const links=new Map([['#set9',5],['#set10',6],['#set11',7],['#set12',8]]);
+starts.forEach((start,i)=>{
+ $('#group'+(i+1)).onclick=()=>openSet(i);
+ links.set('#group'+(i+1),i);
+});
+const target=links.get(location.hash);
+if(target!==undefined){openSet(target);history.replaceState(null,'',location.pathname)}
+else show(index);
+let promptEvent;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e});
+$('#install').hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+window.addEventListener('appinstalled',()=>$('#install').hidden=true);
+$('#install').onclick=async()=>{
+ if(promptEvent){await promptEvent.prompt();promptEvent=null;return}
+ $('#help').hidden=false;
+ $('#help').textContent=location.protocol==='file:'?'Installation needs a hosted HTTPS link. This file is a preview.':'Android Chrome → ⋮ → Add to Home screen → Install. On iPhone, open in Safari → Share → Add to Home Screen.';
+};
+if(location.protocol==='file:')$('#offline').textContent='Local preview';
+else if('serviceWorker' in navigator){
+ navigator.serviceWorker.ready.then(()=>{
+ $('#offline').textContent='✓ Cards available offline';
+ }).catch(()=>$('#offline').textContent='Offline setup failed');
+}else $('#offline').textContent='Offline storage unavailable';
+</script></body></html>
