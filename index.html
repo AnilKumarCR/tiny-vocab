@@ -42,8 +42,10 @@ section{counter-reset:example}section p{counter-increment:example}section p::bef
 <div class="wrap">
 <div class="row"><span id="goal"></span><progress aria-label="Practice set"></progress><span id="count"></span></div>
 <div id="daily" role="status"></div>
+<button id="continue" hidden>Continue practice</button>
 <main aria-live="polite">
 <small id="theme"></small><h1></h1><em></em>
+<div id="reads" style="font-size:15px;color:#126453;margin-top:6px;font-weight:650"></div>
 <div class="study-actions"><button id="listen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z M15 8q4 4 0 8 M18 5q7 7 0 14"/></svg>Listen</button><button id="done">Mark done</button></div>
 <small id="status"></small><h2>Meaning</h2><p id="meaning"></p><h2>Examples</h2><section></section><div id="notes"><h2>Related words</h2><p id="related"></p><h2>🧠 Remember</h2><p id="hint"></p></div>
 </main>
@@ -74,14 +76,23 @@ function save(){
 }
 const size=()=>Math.min(5,cards.length-session.base);
 const completed=()=>session.done.length-session.base;
+function readCount(word){
+ const count=Number(localStorage.getItem('tiny.reads.'+word));
+ return Number.isSafeInteger(count)&&count>0?count:0;
+}
+function readLabel(count){
+ return 'Practiced '+count+(count===1?' time':' times');
+}
 function progress(){
  const total=session.done.length, full=completed()===size();
  $('#goal').textContent='Set · '+completed()+' / '+size();
  $('progress').max=size();$('progress').value=completed();
  $('#daily').textContent=total+' done today'+(total>=5?' · Daily goal reached ✓':' · Goal 5');
- const marked=session.done.includes(cards[index][0]);
- $('#done').disabled=total===cards.length||(!full&&marked);
- $('#done').textContent=total===cards.length?'✓ All words practiced':full?'Continue practice':marked?'✓ Done today':'Mark done';
+ $('#continue').hidden=!full||total===cards.length;
+ const word=cards[index][0];
+ try{
+  $('#reads').textContent=readLabel(readCount(word))+(session.done.includes(word)?' · ✓ Done today':'');
+ }catch{$('#reads').textContent='Practice count unavailable'}
 }
 function newDay(){
  if(session.day===today())return;
@@ -92,15 +103,34 @@ function newDay(){
 window.addEventListener('focus',newDay);
 document.onvisibilitychange=()=>{if(!document.hidden)newDay()};
 $('#done').onclick=()=>{
- if(session.day!==today())return newDay();
+ const word=cards[index][0];
+ $('#status').textContent='';
+ let count;
+ try{
+  count=readCount(word)+1;
+  localStorage.setItem('tiny.reads.'+word,String(count));
+ }catch{
+  $('#reads').textContent='Count not saved. Allow site storage and try again.';
+  return;
+ }
+ if(session.day!==today())session={day:today(),done:[],base:0};
+ progress();
+ if(session.done.includes(word))return;
+ if(completed()===size())session.base=session.done.length;
  if(completed()<size()){
-  const word=cards[index][0];
-  if(session.done.includes(word))return;
   session.done.push(word);
   const next=cards.slice(index+1).concat(cards.slice(0,index)).find(c=>!session.done.includes(c[0]));
   session.resume=(next||cards[0])[0];save();progress();
-  if(completed()<size())return show(cards.findIndex(c=>c[0]===session.resume));
+  if(completed()<size()){
+   show(cards.findIndex(c=>c[0]===session.resume));
+   $('#status').textContent=word+' · '+readLabel(count);
+   return;
+  }
  }
+ finishSet();
+};
+$('#continue').onclick=()=>session.day===today()?finishSet():newDay();
+function finishSet(){
  speech?.cancel();
  const left=cards.length-session.done.length;
  $('#result').textContent=completed()+' words done!';
