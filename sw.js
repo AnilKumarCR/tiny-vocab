@@ -1,5 +1,5 @@
 const prefix='tiny-vocab-'+self.registration.scope+'-';
-const name=prefix+'cac2142b3405';
+const name=prefix+'9732c97450d6';
 const files=['index.html','manifest.webmanifest','icon192.png','icon512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(name);

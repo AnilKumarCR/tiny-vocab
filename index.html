@@ -18,7 +18,7 @@ main,dialog{background:white;color:inherit;border:1px solid #e3e8dc;border-radiu
 main{margin:16px 0;touch-action:pan-y pinch-zoom}
 h1{font:700 clamp(34px,8vw,46px)/1.1 Georgia;margin:0 0 6px;letter-spacing:-1px}
 em,footer,small{color:#506961;font-size:14px}
-#listen{background:#fff0c7;display:flex;gap:9px;align-items:center;margin:14px 0 0}
+#listen{background:#fff0c7;display:flex;gap:9px;align-items:center}
 h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#20705f;margin:20px 0 6px}
 p{margin:0}section p{border-left:3px solid #efbf68;padding-left:13px;margin-top:11px}
 footer{margin-top:18px}footer button{background:transparent;text-decoration:underline;padding:6px}
@@ -26,7 +26,7 @@ dialog{width:min(92%,480px);max-height:84dvh}dialog::backdrop{background:#082c26
 #words{overflow:auto;max-height:52dvh}#words button{display:block;text-align:left;background:white;border-radius:10px;width:100%}#words button[aria-current=true]{background:#dfece3}
 input{width:100%;border:1px solid #8fa59b;border-radius:12px;padding:10px;margin:12px 0}
 #done,#more{background:#104d43;color:white}
-#done{width:100%;margin-bottom:10px}
+.study-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.study-actions button{padding-inline:14px}#done{margin-left:auto}@media(max-width:360px){.study-actions button{padding-inline:10px;font-size:14px}}
 #finish{text-align:center}
 #finish h2{font:700 30px Georgia;letter-spacing:0;text-transform:none;margin:8px 0}
 #finish button{width:100%;margin-top:12px}
@@ -44,10 +44,10 @@ section{counter-reset:example}section p{counter-increment:example}section p::bef
 <div id="daily" role="status"></div>
 <main aria-live="polite">
 <small id="theme"></small><h1></h1><em></em>
-<button id="listen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z M15 8q4 4 0 8 M18 5q7 7 0 14"/></svg>Listen</button>
+<div class="study-actions"><button id="listen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3Z M15 8q4 4 0 8 M18 5q7 7 0 14"/></svg>Listen</button><button id="done">Mark done</button></div>
 <small id="status"></small><h2>Meaning</h2><p id="meaning"></p><h2>Examples</h2><section></section><div id="notes"><h2>Related words</h2><p id="related"></p><h2>🧠 Remember</h2><p id="hint"></p></div>
 </main>
-<button id="done">Mark done</button>
+
 <nav><button id="prev">← Previous</button><button id="next">Next →</button></nav>
 <dialog id="finish" aria-labelledby="result"><h2 id="result"></h2><details style="text-align:left;margin:14px 0"><summary>Quick revision</summary><div id="revision"></div></details><p id="question"></p>
 <button id="stop">Done for today</button><button id="more">Practice 5 more</button></dialog>
